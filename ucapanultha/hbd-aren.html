@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD Bang Aren! 🔥</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        /* --- CSS RESET & BASIC --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: black;
+            color: white;
+            overflow: hidden; /* Supaya tidak ada scrollbar saat overlay aktif */
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- BACKGROUND GALAXY --- */
+        .galaxy-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            z-index: -2;
+        }
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: transparent;
+            z-index: -1;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0));
+            background-size: 200px 200px;
+            animation: shine 4s infinite;
+        }
+
+        /* --- OVERLAY PEMBUKA (Agar musik bisa play) --- */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.8s ease;
+        }
+        #overlay h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00f2fe;
+            animation: pulse 1.5s infinite;
+        }
+        #overlay p { margin-top: 10px; color: #aaa; font-size: 14px; }
+
+        /* --- KARTU UTAMA --- */
+        .card {
+            background: rgba(20, 30, 48, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 242, 254, 0.3);
+            padding: 30px 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
+            display: none; /* Disembunyikan dulu sampai overlay diklik */
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+            overflow-y: auto; /* Scroll jika konten panjang */
+            max-height: 90vh;
+        }
+
+        /* FOTO PROFIL BANG AREN */
+        .profile-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        .profile-img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #00f2fe;
+            box-shadow: 0 0 20px #00f2fe;
+        }
+        .crown {
+            position: absolute;
+            top: -25px; right: -10px;
+            font-size: 40px;
+            transform: rotate(20deg);
+            animation: float 2s infinite ease-in-out;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8em;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .santai-text {
+            color: #d1d1d1;
+            line-height: 1.6;
+            font-size: 0.95em;
+            margin-bottom: 25px;
+        }
+
+        /* TOMBOL */
+        .btn {
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 0 15px #00f2fe; }
+        .btn-secondary { background: transparent; border: 1px solid #00f2fe; color: #00f2fe; }
+
+        /* AREA KONTEN (FOTO & HADIAH) */
+        #gallery, #gift { display: none; margin-top: 20px; animation: slideDown 0.5s; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid img { width: 100%; border-radius: 8px; aspect-ratio: 1/1; object-fit: cover; border: 1px solid #333; }
+
+        .gift-card {
+            background: #111;
+            border: 1px dashed #00f2fe;
+            padding: 20px;
+            border-radius: 10px;
+            color: #00f2fe;
+            margin-top: 10px;
+        }
+
+        /* ANIMASI */
+        @keyframes shine { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(20deg); } 50% { transform: translateY(-10px) rotate(20deg); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <audio id="lagu" loop>
+        <source src="lagu/v4.www-y2mate.blog - Selamat Ulang Tahun Jamrud (64 KBps).mp3" type="audio/mpeg">
+        Browser kamu tidak mendukung audio.
+    </audio>
+
+    <div class="galaxy-bg"></div>
+    <div class="stars"></div>
+
+    <div id="overlay" onclick="bukaKartu()">
+        <h2>TAP TO START 🚀</h2>
+        <p>Klik layar untuk masuk ke Galaxy Bang Aren</p>
+    </div>
+
+    <div class="card" id="mainCard">
+        <div class="profile-container">
+            <div class="crown">👑</div>
+            <img src="foto/foto2.jpg" alt="Bang Aren" class="profile-img">
+        </div>
+
+        <h1>Happy Level Up,<br>Bang Aren! 🎉</h1>
+        
+        <div class="santai-text">
+            <p>Panjang umur bang! Semoga makin menyala, rezeki makin deres, dan tetep jadi panutan kita semua.</p>
+            <p style="margin-top:10px; font-size: 12px; color: #00f2fe;"><i>"Stay cool & humble as always."</i> 😎</p>
+        </div>
+
+        <div>
+            <button class="btn btn-secondary" onclick="toggleView('gallery')">📸 Cek Bukti</button>
+            <button class="btn" onclick="toggleView('gift')">🎁 Kado Ghaib</button>
+        </div>
+
+        <div id="gallery">
+            <p style="margin-bottom: 10px; font-size: 12px;">Koleksi momen abangku 🔥</p>
+            <div class="grid">
+                <img src="foto/foto1.jpg" alt="Foto 1">
+                <img src="foto/foto2.jpg" alt="Foto 2">
+                <img src="foto/foto3.jpg" alt="Foto 3">
+                <img src="foto/foto4.jpg" alt="Foto 4">
+            </div>
+        </div>
+
+        <div id="gift">
+            <div class="gift-card">
+                <h3>🎟 VOUCHER BEBAS</h3>
+                <p style="font-size: 13px; margin-top: 5px; color: #fff;">
+                    Berlaku buat minta traktir kopi/makan sekali sama gw. Kapan aja, di mana aja (selama dompet aman).
+                </p>
+                <button class="btn" style="margin-top: 15px; font-size: 12px;" onclick="alert('Screenshot ini kirim ke WA gw bang! 🤣')">KLAIM SEKARANG</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function bukaKartu() {
+            var overlay = document.getElementById('overlay');
+            var card = document.getElementById('mainCard');
+            var audio = document.getElementById('lagu');
+
+            // Hilangkan overlay
+            overlay.style.opacity = '0';
+            setTimeout(function() { 
+                overlay.style.display = 'none'; 
+                
+                // Tampilkan kartu utama
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'scale(1)';
+                }, 50);
+
+                // Putar Musik
+                audio.volume = 0.6; // Volume 60%
+                audio.play().catch(error => {
+                    console.log("Autoplay dicegah browser, perlu interaksi user lagi.");
+                });
+
+                // Efek Confetti Langsung
+                shootConfetti();
+
+            }, 800);
+        }
+
+        function toggleView(id) {
+            var el = document.getElementById(id);
+            var other = id === 'gallery' ? document.getElementById('gift') : document.getElementById('gallery');
+            
+            other.style.display = 'none'; // Tutup yang lain
+
+            if (el.style.display === 'block') {
+                el.style.display = 'none';
+            } else {
+                el.style.display = 'block';
+                if(id === 'gift') {
+                    shootConfetti();
+                }
+            }
+        }
+
+        function shootConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#00f2fe', '#4facfe', '#ffffff'] // Warna tema biru langit
+            });
+        }
+    </script>
+</body>
+</html>
